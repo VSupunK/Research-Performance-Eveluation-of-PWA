@@ -1,9 +1,3 @@
-// ═══════════════════════════════════════════════════════════════════
-// collect.js — Entry point
-// Run:  node collect.js
-// Then: Open http://localhost:3000 in your browser
-// ═══════════════════════════════════════════════════════════════════
-
 const fs = require("fs");
 const CONFIG = require("./config");
 const { state, log, setStep } = require("./state");
