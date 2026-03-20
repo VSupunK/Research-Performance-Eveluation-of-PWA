@@ -57,7 +57,7 @@ async function applyCPU(client, multiplier) {
   await client.send("Emulation.setCPUThrottlingRate", { rate: multiplier });
 }
 
-// ── Clear browser cache only — cookies are preserved --------
+// Clear browser cache only — cookies are preserved --------
 async function clearCache(client) {
   try {
     await client.send("Network.clearBrowserCache"); // Never clear cookies — login sessions must be preserved

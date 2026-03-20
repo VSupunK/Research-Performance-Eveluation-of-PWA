@@ -4,7 +4,7 @@
 
 const { log } = require("./state");
 
-// ── Loading + Runtime + Cache Hit Ratio (synchronous APIs only) ──────
+// Loading + Runtime + Cache Hit Ratio (synchronous APIs only) ──────
 async function collectLoadingMetrics(page) {
   return page.evaluate(() => {
     const m = { loading: {}, runtime: {}, pwaSpecific: {}, userExperience: {} };
@@ -101,7 +101,7 @@ async function collectLoadingMetrics(page) {
   });
 }
 
-// ── Cache Storage Size (async — runs separately to avoid timeout) ─────
+// Cache Storage Size (async — runs separately to avoid timeout) ─────
 async function collectCacheStorage(page) {
   try {
     return await page.evaluate(() => {
@@ -133,7 +133,7 @@ async function collectCacheStorage(page) {
   }
 }
 
-// ── Background Sync (async — runs separately) ─────────────────────────
+// Background Sync (async — runs separately) ─────────────────────────
 async function collectBackgroundSync(page) {
   try {
     return await page.evaluate(() => {
@@ -158,7 +158,7 @@ async function collectBackgroundSync(page) {
   }
 }
 
-// ── Service Worker Registration Time ──────────────────────────────────
+// Service Worker Registration Time ──────────────────────────────────
 async function collectSWRegistration(page) {
   try {
     const swStart = Date.now();
@@ -186,7 +186,7 @@ async function collectSWRegistration(page) {
   }
 }
 
-// ── CPU Metrics via CDP Performance domain ────────────────────────────
+// CPU Metrics via CDP Performance domain ────────────────────────────
 async function collectCPUMetrics(client) {
   try {
     const perf = await client.send("Performance.getMetrics");
@@ -201,7 +201,7 @@ async function collectCPUMetrics(client) {
   }
 }
 
-// ── FPS via requestAnimationFrame ─────────────────────────────────────
+// FPS via requestAnimationFrame ─────────────────────────────────────
 async function collectFPS(page) {
   try {
     return await page.evaluate(() => {
@@ -248,7 +248,7 @@ async function collectFPS(page) {
   }
 }
 
-// ── Post-interaction CLS and INP (more accurate after user events) ────
+// Post-interaction CLS and INP (more accurate after user events) ────
 async function collectPostInteractionUX(page) {
   try {
     return await page.evaluate(() => {
@@ -268,7 +268,7 @@ async function collectPostInteractionUX(page) {
   }
 }
 
-// ── Offline Fallback Test ─────────────────────────────────────────────
+// Offline Fallback Test ─────────────────────────────────────────────
 async function testOfflineFallback(page, client, pwaName, baseUrl) {
   const CONFIG = require("./config");
   const routes = CONFIG.offlineRoutes[pwaName] || ["/"];
