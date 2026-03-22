@@ -1,0 +1,28 @@
+{
+  "name": "pwa-research-puppeteer",
+  "version": "1.0.0",
+  "description": "Automated PWA testing and research data collection using Puppeteer",
+  "main": "collect.js",
+  "scripts": {
+    "start": "node collect.js",
+    "pinterest": "set PWA_INDEX=0&& node collect.js",
+    "starbucks": "set PWA_INDEX=1&& node collect.js",
+    "twitter": "set PWA_INDEX=2&& node collect.js",
+    "spotify": "set PWA_INDEX=3&& node collect.js",
+    "trivago": "set PWA_INDEX=4&& node collect.js"
+  },
+  "keywords": [
+    "pwa",
+    "puppeteer",
+    "research",
+    "automation",
+    "performance"
+  ],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "csv-writer": "^1.6.0",
+    "lighthouse": "^12.8.2",
+    "puppeteer-core": "^24.40.0"
+  }
+}
