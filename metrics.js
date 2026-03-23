@@ -220,15 +220,28 @@ async function collectBackgroundSync(page) {
           return { sync: "not supported", tags: "none" };
         }
 
-        const reg = await navigator.serviceWorker.ready.catch(() => null);
+        if (!("SyncManager" in window)) {
+          return { sync: "not supported", tags: "none" };
+        }
+
+        const reg = await Promise.race([
+          navigator.serviceWorker.ready,
+          new Promise((resolve) => setTimeout(() => resolve(null), 3000)),
+        ]);
+
         if (!reg || !reg.sync || typeof reg.sync.getTags !== "function") {
           return { sync: "not supported", tags: "none" };
         }
 
-        const tags = await reg.sync.getTags();
+        const tags = await Promise.race([
+          reg.sync.getTags(),
+          new Promise((resolve) => setTimeout(() => resolve([]), 2000)),
+        ]);
+
         return {
-          sync: tags.length > 0 ? "active" : "idle",
-          tags: tags.join(",") || "none",
+          sync: Array.isArray(tags) && tags.length > 0 ? "active" : "idle",
+          tags:
+            Array.isArray(tags) && tags.length > 0 ? tags.join(",") : "none",
         };
       } catch (e) {
         return { sync: "N/A", tags: "none" };

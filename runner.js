@@ -217,17 +217,6 @@ async function runScenario(pwa, scenario, runNumber) {
       throw new Error("Page disconnected after navigation");
     }
 
-    // Optional: Run Lighthouse audit for performance and PWA scores
-    const lighthouseData = await safeCollect(
-      "Lighthouse audit",
-      () => runLighthouseAudit(pwa.url),
-      {
-        speedIndex: "N/A",
-        pwaScore: "N/A",
-        performanceScore: "N/A",
-      },
-    );
-
     // 6. Collect metrics safely
     setStep("Collecting loading, runtime and cache metrics...");
     const loadingData = await safeCollect(
@@ -268,7 +257,7 @@ async function runScenario(pwa, scenario, runNumber) {
     setStep("Performing interaction sequence (scroll → click → scroll)...");
     await safeCollect(
       "Interaction sequence",
-      () => performInteraction(page),
+      () => performInteraction(page, pwa.name),
       null,
     );
 
