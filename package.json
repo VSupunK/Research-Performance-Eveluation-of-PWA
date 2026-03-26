@@ -12,6 +12,7 @@
   "dependencies": {
     "chrome-launcher": "^1.2.1",
     "csv-writer": "^1.6.0",
+    "express": "^5.2.1",
     "lighthouse": "^13.0.3"
   }
 }
