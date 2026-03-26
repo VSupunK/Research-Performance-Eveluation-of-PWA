@@ -2,9 +2,13 @@
   "name": "lighthouse-tool",
   "version": "1.0.0",
   "description": "",
-  "main": "index.js",
+  "main": "lighthouse-runner.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "lh:pinterest": "set PWA_INDEX=0&& node collect-lighthouse.js",
+    "lh:starbucks": "set PWA_INDEX=1&& node collect-lighthouse.js",
+    "lh:twitter": "set PWA_INDEX=2&& node collect-lighthouse.js",
+    "lh:spotify": "set PWA_INDEX=3&& node collect-lighthouse.js",
+    "lh:trivago": "set PWA_INDEX=4&& node collect-lighthouse.js"
   },
   "keywords": [],
   "author": "",
