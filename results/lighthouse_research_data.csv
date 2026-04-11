@@ -1,7 +1,0 @@
-PWA,Scenario,Network,CPU_Throttle,Cache_State,Device,Run,Collected_At,Performance_Score,Accessibility_Score,Best_Practices_Score,SEO_Score,FCP_ms,LCP_ms,TTI_ms,TBT_ms,CLS,Speed_Index,TTFB_ms,Installable_Manifest,Service_Worker,Offline_Start_URL,PWA_Score,Final_URL,Notes
-Trivago,S1,none,1x,cold,desktop,1,2026-03-26T16:09:13.868Z,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,https://www.trivago.com/,Lighthouse failed
-Trivago,S1,none,1x,cold,desktop,2,2026-03-26T16:09:18.736Z,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,https://www.trivago.com/,Lighthouse failed
-Trivago,S1,none,1x,cold,desktop,3,2026-03-26T16:09:23.621Z,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,https://www.trivago.com/,Lighthouse failed
-Trivago,S2,none,1x,cold,mobile,1,2026-03-26T16:09:30.541Z,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,https://www.trivago.com/,Lighthouse failed
-Trivago,S2,none,1x,cold,mobile,2,2026-03-26T16:09:35.461Z,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,https://www.trivago.com/,Lighthouse failed
-Trivago,S2,none,1x,cold,mobile,3,2026-03-26T16:09:40.360Z,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,https://www.trivago.com/,Lighthouse failed

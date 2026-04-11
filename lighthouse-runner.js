@@ -1,6 +1,6 @@
 const fs = require("fs");
 const createCsvWriter = require("csv-writer").createObjectCsvWriter;
-const lighthouse = require("lighthouse");
+const lighthouse = require("lighthouse/core/index.cjs");
 const chromeLauncher = require("chrome-launcher");
 
 const CONFIG = require("./lighthouse-config");
@@ -66,8 +66,8 @@ function getScreenConfig(device) {
       formFactor: "desktop",
       screenEmulation: {
         mobile: false,
-        width: 1350,
-        height: 940,
+        width: 0,
+        height: 0,
         deviceScaleFactor: 1,
         disabled: false,
       },
@@ -78,8 +78,8 @@ function getScreenConfig(device) {
     formFactor: "mobile",
     screenEmulation: {
       mobile: true,
-      width: 390,
-      height: 844,
+      width: 360,
+      height: 800,
       deviceScaleFactor: 2,
       disabled: false,
     },
@@ -106,11 +106,16 @@ async function runLighthouseAudit(pwa, scenario) {
     );
 
     const chromeFlags = [
-      "--headless=new",
+      `--user-data-dir=${CONFIG.chrome.userDataDir}`,
+      `--profile-directory=${CONFIG.chrome.profileDir}`,
       "--no-sandbox",
       "--disable-gpu",
       "--disable-dev-shm-usage",
     ];
+
+    if (CONFIG.chrome.headless) {
+      chromeFlags.unshift("--headless=new");
+    }
 
     chrome = await chromeLauncher.launch({
       chromePath: CONFIG.chrome.executablePath,
@@ -122,7 +127,7 @@ async function runLighthouseAudit(pwa, scenario) {
       logLevel: CONFIG.lighthouse.logLevel,
       output: CONFIG.lighthouse.output,
       onlyCategories: CONFIG.lighthouse.onlyCategories,
-      emulatedFormFactor: screen.formFactor,
+      formFactor: screen.formFactor,
       screenEmulation: screen.screenEmulation,
       disableStorageReset: scenario.cache === "warm",
       ...throttlingConfig,
@@ -170,7 +175,11 @@ async function runLighthouseAudit(pwa, scenario) {
     };
   } finally {
     if (chrome) {
-      await chrome.kill().catch(() => {});
+      try {
+        await chrome.kill();
+      } catch (error) {
+        // ignore chrome shutdown errors
+      }
     }
   }
 }

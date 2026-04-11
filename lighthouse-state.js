@@ -1,6 +1,9 @@
+const CONFIG = require("./lighthouse-config");
+
 const state = {
   status: "idle",
   startTime: null,
+
   totalRuns: 0,
   completedRuns: 0,
   successfulRuns: 0,
@@ -17,25 +20,28 @@ const state = {
 
   currentStep: "Waiting to start...",
   scenarioProgress: {},
-  activity: [],
   lastRecord: null,
+
+  runsPerScenario: CONFIG.test.runsPerScenario,
+  logs: [],
 };
 
 function log(message, type = "info") {
   const entry = {
-    time: new Date().toISOString(),
+    time: new Date().toLocaleTimeString(),
     type,
     message,
   };
 
-  state.activity.unshift(entry);
-
-  if (state.activity.length > 300) {
-    state.activity.pop();
+  state.logs.unshift(entry);
+  if (state.logs.length > 150) {
+    state.logs.pop();
   }
 
-  const tag = type.toUpperCase().padEnd(7, " ");
-  console.log(`[${entry.time}] [${tag}] ${message}`);
+  const tag = String(type || "info")
+    .toUpperCase()
+    .padEnd(7, " ");
+  console.log(`[${new Date().toISOString()}] [${tag}] ${message}`);
 }
 
 function setStep(step) {

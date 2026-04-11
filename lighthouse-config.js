@@ -4,7 +4,11 @@ const CONFIG = {
   chrome: {
     executablePath:
       "C:\\Users\\ASUS\\AppData\\Local\\Google\\Chrome\\Application\\chrome.exe",
-    headless: true,
+    userDataDir:
+      "D:\\BSc(Hons) Computing & Information Systems\\Research Project\\new-app\\chrome-user-data",
+    profileDir: "Profile 13",
+    protocolTimeout: 120000,
+    headless: false,
   },
 
   output: {
