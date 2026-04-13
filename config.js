@@ -33,8 +33,10 @@ const CONFIG = {
   // PWAs
   pwas: [
     { name: "Pinterest", url: "https://www.pinterest.com/" },
-    { name: "Starbucks", url: "https://app.starbucks.com/" },
-    { name: "Twitter", url: "https://x.com/" },
+    // { name: "Starbucks", url: "https://app.starbucks.com/" },
+    // { name: "Twitter", url: "https://x.com/" },
+    { name: "Flipkarts", url: "https://flipkart.com" },
+    { name: "Youtube", url: "https://youtube.com/" },
     { name: "Spotify", url: "https://open.spotify.com/" },
     { name: "Trivago", url: "https://www.trivago.com/" },
   ],
@@ -99,8 +101,9 @@ const CONFIG = {
   // Offline routes
   offlineRoutes: {
     Pinterest: ["/", "/ideas/", "/search/pins/?q=food"],
-    Starbucks: ["/", "/menu/", "/store-locator/"],
-    Twitter: ["/", "/notifications/"],
+    // Starbucks: ["/", "/menu/", "/store-locator/"],
+    // Twitter: ["/", "/notifications/"],
+    Flipkart: ["/", "/mobiles/", "/electronics/"],
     Spotify: ["/", "/browse/"],
     Trivago: ["/"],
   },

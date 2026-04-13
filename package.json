@@ -6,8 +6,8 @@
   "scripts": {
     "start": "node collect.js",
     "pinterest": "set PWA_INDEX=0&& node collect.js",
-    "starbucks": "set PWA_INDEX=1&& node collect.js",
-    "twitter": "set PWA_INDEX=2&& node collect.js",
+    "flipkart": "set PWA_INDEX=1&& node collect.js",
+    "youtube": "set PWA_INDEX=2&& node collect.js",
     "spotify": "set PWA_INDEX=3&& node collect.js",
     "trivago": "set PWA_INDEX=4&& node collect.js"
   },

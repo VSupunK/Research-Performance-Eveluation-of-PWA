@@ -2,6 +2,46 @@ const { log } = require("./state");
 
 const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
+async function clickSelectorIfVisible(page, selectors, label = "target") {
+  for (const selector of selectors) {
+    try {
+      const elements = await page.$$(selector);
+
+      for (const handle of elements) {
+        const box = await handle.boundingBox();
+        if (!box || box.width <= 20 || box.height <= 20) continue;
+
+        await handle.evaluate((el) => {
+          el.scrollIntoView({
+            behavior: "instant",
+            block: "center",
+            inline: "center",
+          });
+        });
+
+        await delay(250);
+
+        const refreshedBox = await handle.boundingBox();
+        if (!refreshedBox) continue;
+
+        const x = refreshedBox.x + refreshedBox.width / 2;
+        const y = refreshedBox.y + refreshedBox.height / 2;
+
+        await page.mouse.move(x, y);
+        await delay(120);
+        await page.mouse.click(x, y, { delay: 100 });
+
+        log(`${label}: clicked selector ${selector}`, "info");
+        return selector;
+      }
+    } catch (_) {
+      // Try next selector
+    }
+  }
+
+  return null;
+}
+
 async function performPinterestInteraction(page) {
   await page.evaluate(async () => {
     const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -99,7 +139,6 @@ async function performPinterestInteraction(page) {
 }
 
 async function performTrivagoInteraction(page) {
-  // Try to dismiss simple overlays/popups first
   await page.evaluate(() => {
     const possibleButtons = Array.from(
       document.querySelectorAll('button, [role="button"], a'),
@@ -238,7 +277,6 @@ async function performTrivagoInteraction(page) {
       }
     }
 
-    // Desktop fallback: scan visible links in content areas
     const fallbackLinks = Array.from(
       document.querySelectorAll("main a, section a, article a"),
     );
@@ -310,6 +348,239 @@ async function performTrivagoInteraction(page) {
       window.scrollBy(0, Math.floor(window.innerHeight * 0.5));
     });
     await delay(1000);
+  }
+
+  if (!page.isClosed()) {
+    await page.evaluate(async () => {
+      const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+      for (let i = 0; i < 10; i++) {
+        if (window.scrollY <= 0) break;
+        window.scrollBy(
+          0,
+          -Math.max(300, Math.floor(window.innerHeight * 0.8)),
+        );
+        await wait(180);
+      }
+
+      window.scrollTo(0, 0);
+    });
+
+    await delay(800);
+  }
+}
+
+async function performFlipkartInteraction(page) {
+  await page.evaluate(async () => {
+    const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+    for (let i = 0; i < 4; i++) {
+      window.scrollBy(0, Math.floor(window.innerHeight * 0.75));
+      await wait(250);
+    }
+  });
+
+  await delay(900);
+
+  const clickedSelector = await clickSelectorIfVisible(
+    page,
+    [
+      'a[href*="/p/"]',
+      'a[href*="/item/"]',
+      "a._1fQZEK",
+      "a.CGtC98",
+      "div[data-id] a[href]",
+      "a[title]",
+      'a[href*="/pr?pid="]',
+    ],
+    "Flipkart interaction",
+  );
+
+  if (clickedSelector) {
+    await delay(2200);
+  } else {
+    log(
+      "Flipkart interaction: no visible product/card link found, using generic fallback",
+      "warning",
+    );
+    await performGenericInteraction(page);
+    return;
+  }
+
+  if (!page.isClosed()) {
+    await page.evaluate(() => {
+      window.scrollBy(0, Math.floor(window.innerHeight * 0.4));
+    });
+    await delay(900);
+  }
+
+  if (!page.isClosed()) {
+    await page.evaluate(async () => {
+      const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+      for (let i = 0; i < 10; i++) {
+        if (window.scrollY <= 0) break;
+        window.scrollBy(
+          0,
+          -Math.max(300, Math.floor(window.innerHeight * 0.8)),
+        );
+        await wait(180);
+      }
+
+      window.scrollTo(0, 0);
+    });
+
+    await delay(800);
+  }
+}
+
+async function performYouTubeInteraction(page) {
+  // Dismiss simple consent / popup buttons first
+  await page.evaluate(() => {
+    const candidates = Array.from(
+      document.querySelectorAll('button, [role="button"], a'),
+    );
+
+    const dismissTexts = [
+      "accept",
+      "agree",
+      "i agree",
+      "ok",
+      "close",
+      "got it",
+      "continue",
+      "not now",
+    ];
+
+    for (const el of candidates) {
+      const text = (
+        el.innerText ||
+        el.textContent ||
+        el.getAttribute("aria-label") ||
+        ""
+      )
+        .trim()
+        .toLowerCase();
+
+      if (dismissTexts.some((t) => text.includes(t))) {
+        try {
+          el.click();
+          break;
+        } catch (_) {}
+      }
+    }
+  });
+
+  await delay(1000);
+
+  const isMobileLayout = await page.evaluate(() => window.innerWidth <= 768);
+
+  // Mobile: open search UI first
+  if (isMobileLayout) {
+    const openedSearch = await clickSelectorIfVisible(
+      page,
+      [
+        'button[aria-label*="Search" i]',
+        '[aria-label*="Search YouTube" i]',
+        "ytm-searchbox button",
+        'button[aria-label*="search" i]',
+        '[role="button"][aria-label*="search" i]',
+      ],
+      "YouTube mobile search opener",
+    );
+
+    if (openedSearch) {
+      await delay(1200);
+    } else {
+      log(
+        "YouTube mobile interaction: search opener not found, falling back to generic interaction",
+        "warning",
+      );
+      await performGenericInteraction(page);
+      return;
+    }
+  }
+
+  // Search input for both desktop and mobile
+  const searchSelectors = [
+    'input[name="search_query"]',
+    "input#search",
+    'form input[type="search"]',
+    'input[placeholder*="Search" i]',
+    'input[aria-label*="Search" i]',
+    "yt-searchbox input",
+    "ytm-searchbox input",
+  ];
+
+  let searchFound = false;
+
+  for (const selector of searchSelectors) {
+    try {
+      await page.waitForSelector(selector, { timeout: 4000 });
+      const input = await page.$(selector);
+      if (!input) continue;
+
+      const box = await input.boundingBox();
+      if (!box || box.width <= 20 || box.height <= 20) continue;
+
+      await input.click({ clickCount: 3 });
+      await delay(200);
+      await page.keyboard.press("Backspace");
+      await delay(150);
+      await input.type("technology review", { delay: 70 });
+      await delay(400);
+      await page.keyboard.press("Enter");
+
+      log(`YouTube interaction: searched using selector ${selector}`, "info");
+      searchFound = true;
+      break;
+    } catch (_) {
+      // try next selector
+    }
+  }
+
+  if (!searchFound) {
+    log(
+      "YouTube interaction: search box not found, falling back to generic interaction",
+      "warning",
+    );
+    await performGenericInteraction(page);
+    return;
+  }
+
+  await delay(3000);
+
+  const clickedResult = await clickSelectorIfVisible(
+    page,
+    [
+      "a#video-title",
+      'a[href*="/watch?v="]',
+      "ytd-video-renderer a#thumbnail",
+      "ytd-video-renderer a#video-title",
+      'ytm-video-with-context-renderer a[href*="/watch"]',
+      'ytm-rich-item-renderer a[href*="/watch"]',
+      'a[href*="watch?v="]',
+    ],
+    "YouTube interaction",
+  );
+
+  if (clickedResult) {
+    await delay(2500);
+  } else {
+    log("YouTube interaction: first result not found after search", "warning");
+  }
+
+  if (!page.isClosed()) {
+    await page.evaluate(async () => {
+      const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+      for (let i = 0; i < 4; i++) {
+        window.scrollBy(0, Math.floor(window.innerHeight * 0.7));
+        await wait(250);
+      }
+    });
+
+    await delay(900);
   }
 
   if (!page.isClosed()) {
@@ -498,6 +769,16 @@ async function performInteraction(page, pwaName = "") {
 
     if (name.includes("trivago")) {
       await performTrivagoInteraction(page);
+      return;
+    }
+
+    if (name.includes("flipkart")) {
+      await performFlipkartInteraction(page);
+      return;
+    }
+
+    if (name.includes("youtube")) {
+      await performYouTubeInteraction(page);
       return;
     }
 
