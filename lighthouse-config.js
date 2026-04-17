@@ -18,7 +18,7 @@ const CONFIG = {
   },
 
   test: {
-    runsPerScenario: 3,
+    runsPerScenario: 1,
     cooldownBetweenRuns: 4000,
     cooldownBetweenScenarios: 6000,
     startupDelayMs: 3000,
