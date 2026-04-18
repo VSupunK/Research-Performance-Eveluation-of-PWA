@@ -40,9 +40,6 @@ function getNetworkThrottling(networkKey, cpu) {
         rttMs: 40,
         throughputKbps: 10240,
         cpuSlowdownMultiplier: cpu,
-        requestLatencyMs: 40,
-        downloadThroughputKbps: 10240,
-        uploadThroughputKbps: 10240,
       },
     };
   }
@@ -53,9 +50,6 @@ function getNetworkThrottling(networkKey, cpu) {
       rttMs: profile.latency,
       throughputKbps: profile.downloadKbps,
       cpuSlowdownMultiplier: cpu,
-      requestLatencyMs: profile.latency,
-      downloadThroughputKbps: profile.downloadKbps,
-      uploadThroughputKbps: profile.uploadKbps,
     },
   };
 }
@@ -66,9 +60,6 @@ function getScreenConfig(device) {
       formFactor: "desktop",
       screenEmulation: {
         mobile: false,
-        width: 0,
-        height: 0,
-        deviceScaleFactor: 1,
         disabled: false,
       },
     };
@@ -84,6 +75,16 @@ function getScreenConfig(device) {
       disabled: false,
     },
   };
+}
+
+function extractTTFB(lhr) {
+  return normalizeNumber(
+    lhr.audits?.metrics?.details?.items?.[0]?.observedTimeToFirstByte ??
+      lhr.audits?.["server-response-time"]?.numericValue ??
+      lhr.audits?.["network-requests"]?.details?.items?.find(
+        (item) => item.resourceType === "Document",
+      )?.ttfb,
+  );
 }
 
 function normalizeScore(value) {
@@ -159,17 +160,13 @@ async function runLighthouseAudit(pwa, scenario) {
         3,
       ),
       SpeedIndex: normalizeNumber(lhr.audits?.["speed-index"]?.numericValue),
-      TTFB_ms: normalizeNumber(
-        lhr.audits?.["server-response-time"]?.numericValue,
-      ),
 
-      installableManifest:
-        lhr.audits?.["installable-manifest"]?.scoreDisplayMode || "N/A",
-      serviceWorker: lhr.audits?.["service-worker"]?.scoreDisplayMode || "N/A",
-      offlineStartUrl:
-        lhr.audits?.["offline-start-url"]?.scoreDisplayMode || "N/A",
+      // Lighthouse v13-compatible TTFB
+      // TTFB_ms: normalizeNumber(
+      //   lhr.audits?.metrics?.details?.items?.[0]?.observedTimeToFirstByte,
+      // ),
+      TTFB_ms: extractTTFB(lhr),
 
-      PWAScore: "N/A",
       finalUrl: lhr.finalDisplayedUrl || pwa.url,
       notes: "",
     };
@@ -177,7 +174,7 @@ async function runLighthouseAudit(pwa, scenario) {
     if (chrome) {
       try {
         await chrome.kill();
-      } catch (error) {
+      } catch (_) {
         // ignore chrome shutdown errors
       }
     }
@@ -208,11 +205,6 @@ function buildRecord(pwa, scenario, runNumber, lh) {
     SpeedIndex: lh.SpeedIndex ?? "N/A",
     TTFB_ms: lh.TTFB_ms ?? "N/A",
 
-    installableManifest: lh.installableManifest ?? "N/A",
-    serviceWorker: lh.serviceWorker ?? "N/A",
-    offlineStartUrl: lh.offlineStartUrl ?? "N/A",
-
-    PWAScore: lh.PWAScore ?? "N/A",
     finalUrl: lh.finalUrl ?? pwa.url,
     notes: lh.notes ?? "",
   };
@@ -254,10 +246,6 @@ async function runScenario(pwa, scenario, runNumber) {
         CLS: "N/A",
         SpeedIndex: "N/A",
         TTFB_ms: "N/A",
-        installableManifest: "N/A",
-        serviceWorker: "N/A",
-        offlineStartUrl: "N/A",
-        PWAScore: "N/A",
         finalUrl: pwa.url,
         notes: "Lighthouse failed",
       },

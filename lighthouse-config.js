@@ -18,7 +18,7 @@ const CONFIG = {
   },
 
   test: {
-    runsPerScenario: 1,
+    runsPerScenario: 3,
     cooldownBetweenRuns: 4000,
     cooldownBetweenScenarios: 6000,
     startupDelayMs: 3000,
@@ -33,12 +33,11 @@ const CONFIG = {
   // PWAs
   pwas: [
     { name: "Pinterest", url: "https://www.pinterest.com/" },
-    { name: "Starbucks", url: "https://app.starbucks.com/" },
-    { name: "Twitter", url: "https://x.com/" },
+    { name: "Flipkarts", url: "https://flipkart.com" },
+    { name: "Youtube", url: "https://youtube.com/" },
     { name: "Spotify", url: "https://open.spotify.com/" },
     { name: "Trivago", url: "https://www.trivago.com/" },
   ],
-
   // Same style as your previous scenario design
   scenarios: [
     { id: "S1", network: "none", cpu: 1, cache: "cold", device: "desktop" },
@@ -110,11 +109,11 @@ const CONFIG = {
 
     { id: "TTFB_ms", title: "TTFB_ms" },
 
-    { id: "installableManifest", title: "Installable_Manifest" },
-    { id: "serviceWorker", title: "Service_Worker" },
-    { id: "offlineStartUrl", title: "Offline_Start_URL" },
+    // { id: "installableManifest", title: "Installable_Manifest" },
+    // { id: "serviceWorker", title: "Service_Worker" },
+    // { id: "offlineStartUrl", title: "Offline_Start_URL" },
 
-    { id: "PWAScore", title: "PWA_Score" },
+    // { id: "PWAScore", title: "PWA_Score" },
     { id: "finalUrl", title: "Final_URL" },
     { id: "notes", title: "Notes" },
   ],
