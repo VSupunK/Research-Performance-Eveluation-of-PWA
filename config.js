@@ -21,7 +21,7 @@ const CONFIG = {
 
   // Test settings
   test: {
-    runsPerScenario: 1, // Need to change this to 5 for actual research runs
+    runsPerScenario: 5,
     cooldownBetweenRuns: 4000,
     cooldownBetweenScenarios: 6000,
     pageLoadTimeout: 60000,
@@ -33,8 +33,6 @@ const CONFIG = {
   // PWAs
   pwas: [
     { name: "Pinterest", url: "https://www.pinterest.com/" },
-    // { name: "Starbucks", url: "https://app.starbucks.com/" },
-    // { name: "Twitter", url: "https://x.com/" },
     { name: "Flipkarts", url: "https://flipkart.com" },
     { name: "Youtube", url: "https://youtube.com/" },
     { name: "Spotify", url: "https://open.spotify.com/" },
@@ -101,9 +99,8 @@ const CONFIG = {
   // Offline routes
   offlineRoutes: {
     Pinterest: ["/", "/ideas/", "/search/pins/?q=food"],
-    // Starbucks: ["/", "/menu/", "/store-locator/"],
-    // Twitter: ["/", "/notifications/"],
     Flipkart: ["/", "/mobiles/", "/electronics/"],
+    Youtube: ["/", "/feed/subscriptions"],
     Spotify: ["/", "/browse/"],
     Trivago: ["/"],
   },

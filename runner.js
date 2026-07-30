@@ -110,6 +110,53 @@ function buildRecord(pwa, scenario, runNumber, data) {
   };
 }
 
+function buildOfflineFailureRecord(pwa, scenario, runNumber, error) {
+  return {
+    pwa: pwa.name,
+    scenario: scenario.id,
+    network: scenario.network,
+    cpu: `${scenario.cpu}x`,
+    cacheState: scenario.cache,
+    device: scenario.device,
+    run: runNumber,
+    collectedAt: new Date().toISOString(),
+
+    FCP_ms: "N/A",
+    LCP_ms: "N/A",
+    TTFB_ms: "N/A",
+    TTI_ms: "N/A",
+    TBT_ms: "N/A",
+    SpeedIndex: "N/A",
+    pageLoadTime_ms: "N/A",
+    domLoaded_ms: "N/A",
+
+    jsHeapUsed_MB: "N/A",
+    jsHeapTotal_MB: "N/A",
+    avgFPS: "N/A",
+    minFPS: "N/A",
+    maxFPS: "N/A",
+    jsTaskDuration_ms: "N/A",
+    scriptDuration_ms: "N/A",
+
+    swRegistrationMs: "N/A",
+    swState: "Offline navigation failed",
+    cacheHitRatio: "N/A",
+    cacheHits: 0,
+    totalRequests: 0,
+    totalCachedEntries: 0,
+    cacheStorageMB: "N/A",
+    offlineFallbackRate: "0%",
+    backgroundSync: "N/A",
+    bgSyncTags: "none",
+
+    CLS: "N/A",
+    INP_ms: "N/A",
+    offlineAvailability: false,
+    PWAScore: "N/A",
+    notes: `Offline failure case - ${error.message}`,
+  };
+}
+
 // Save screenshot on failure for debugging
 async function saveFailureScreenshot(page, pwa, scenario, runNumber) {
   if (!page) return;
@@ -336,6 +383,32 @@ async function runScenario(pwa, scenario, runNumber) {
     }
 
     await saveFailureScreenshot(page, pwa, scenario, runNumber);
+
+    const isOfflineNavigationFailure =
+      scenario.network === "offline" &&
+      error.message.includes("ERR_INTERNET_DISCONNECTED");
+
+    if (isOfflineNavigationFailure) {
+      const failureRecord = buildOfflineFailureRecord(
+        pwa,
+        scenario,
+        runNumber,
+        error,
+      );
+
+      await csvWriter.writeRecords([failureRecord]);
+
+      state.lastRecord = failureRecord;
+
+      log(
+        `OFFLINE FAILURE RECORDED — ${pwa.name} | ${scenario.id} | ${error.message}`,
+        "warning",
+      );
+
+      setStep("Offline failure case saved to CSV ✓");
+
+      return failureRecord;
+    }
 
     log(`FAILED — ${error.message}`, "error");
     setStep("Run failed — see activity log for details");
