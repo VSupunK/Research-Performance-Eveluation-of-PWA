@@ -38,7 +38,7 @@ const CONFIG = {
     { name: "Spotify", url: "https://open.spotify.com/" },
     { name: "Trivago", url: "https://www.trivago.com/" },
   ],
-  // Same style as your previous scenario design
+  // Test scenarios
   scenarios: [
     { id: "S1", network: "none", cpu: 1, cache: "cold", device: "desktop" },
     { id: "S2", network: "none", cpu: 1, cache: "cold", device: "mobile" },
